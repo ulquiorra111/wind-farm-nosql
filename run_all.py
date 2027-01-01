@@ -42,7 +42,6 @@ if RESET:
     mongo.wind_farm.measures.drop()
 mongo.close()
 
-# 3) Lancement des scripts (logs dans logs/)
 print("3/4 Lancement du pipeline...")
 os.makedirs("logs", exist_ok=True)
 procs = []
@@ -61,7 +60,6 @@ try:
     for turbine in PORTS:
         start(turbine, ["generate.py", turbine])
 
-    # 4) Dashboard
     print("4/4 Lancement du dashboard...")
     procs.append(("dashboard", subprocess.Popen(
         [PY, "-m", "streamlit", "run", "dashboard.py", "--server.address", "127.0.0.1", "--server.headless", "true",

@@ -14,7 +14,6 @@ def drain(turbine, node, collection):
     for entry_id, fields in entries:
         doc = json.loads(fields["json"])
         doc["ts"] = datetime.strptime(doc["ts"], "%Y-%m-%d %H:%M:%S.%f")
-        # A retry after a crash between upsert and XDEL uses the same key.
         identity = {k: doc[k] for k in ("turbine_id", "ts", "row")}
         collection.update_one(identity, {"$setOnInsert": doc}, upsert=True)
         node.xdel(key, entry_id)

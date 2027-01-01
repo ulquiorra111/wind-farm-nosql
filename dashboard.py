@@ -72,7 +72,6 @@ def style(fig, h=300, legend=True):
     return fig
 
 
-# ---------- Barre laterale ----------
 st.sidebar.header("Réglages")
 window = st.sidebar.selectbox("Fenêtre de temps", ["2 min", "5 min", "15 min", "1 h", "Tout"], index=1)
 turbines = st.sidebar.multiselect("Éoliennes", list(COLORS), default=list(COLORS))
@@ -92,7 +91,6 @@ def live():
     if minutes:
         match["ts"] = {"$gte": now - timedelta(minutes=minutes)}
 
-    # ---------- En-tete ----------
     c1, c2 = st.columns([3, 1])
     c1.markdown("# Parc éolien")
     c1.markdown('<div class="sub">Mesures des éoliennes T101, T102 et T103, lues dans MongoDB</div>',
@@ -104,7 +102,6 @@ def live():
         st.warning("MongoDB est vide. Lancez les générateurs, ingest.py et store.py.")
         return
 
-    # ---------- Bandeau d'indicateurs ----------
     tot = agg([{"$match": {"turbine_id": {"$in": turbines}}},
                {"$group": {"_id": "$turbine_id", "kwh": {"$sum": "$energy"}, "n": {"$sum": 1}}}])
     win = agg([{"$match": match},
@@ -123,7 +120,6 @@ def live():
       <div><div class="k">Valeurs manquantes (fenêtre)</div><div class="v">{null_pct:.1f}<span class="u">%</span></div></div>
     </div>""", unsafe_allow_html=True)
 
-    # ---------- Jauges par eolienne ----------
     cols = st.columns(len(turbines))
     for c, t in zip(cols, turbines):
         last = col.find_one({"turbine_id": t}, sort=[("ts", -1)]) or {}
@@ -154,7 +150,6 @@ def live():
     st.markdown("&nbsp;")
     left, right = st.columns([2, 1])
 
-    # ---------- Puissance en direct ----------
     with left:
         st.markdown("### Puissance en direct")
         docs = list(col.find(match, {"_id": 0, "turbine_id": 1, "ts": 1, "power": 1})
@@ -170,7 +165,6 @@ def live():
             fig.update_yaxes(title="kW")
             st.plotly_chart(style(fig, 320), width="stretch", key="power")
 
-    # ---------- Efficacite ----------
     with right:
         st.markdown("### Efficacité (kW par m/s)")
         eff = agg([{"$match": {**match, "wind_speed": {"$gt": 0}, "power": {"$ne": None}}},
@@ -184,7 +178,6 @@ def live():
 
     left, right = st.columns(2)
 
-    # ---------- Vent moyen par minute ----------
     with left:
         st.markdown("### Vitesse moyenne du vent par minute")
         rows = agg([{"$match": {**match, "wind_speed": {"$ne": None}}},
@@ -201,7 +194,6 @@ def live():
             fig.update_yaxes(title="m/s")
             st.plotly_chart(style(fig, 300), width="stretch", key="wind")
 
-    # ---------- Energie quotidienne ----------
     with right:
         st.markdown("### Énergie quotidienne exportée")
         rows = agg([{"$match": {"turbine_id": {"$in": turbines}}},
@@ -218,7 +210,6 @@ def live():
             fig.update_yaxes(title="kWh")
             st.plotly_chart(style(fig, 300), width="stretch", key="daily")
 
-    # ---------- Flux des dernieres mesures ----------
     st.markdown("### Dernières mesures reçues")
     last_rows = list(col.find({"turbine_id": {"$in": turbines}}, {"_id": 0})
                      .sort("ts", -1).limit(12))

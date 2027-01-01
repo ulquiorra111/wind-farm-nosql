@@ -9,7 +9,6 @@ import paho.mqtt.client as mqtt
 
 from ingest import TOPIC
 
-# Wind mean, deviation, bounds, power bounds, energy cap, missing probability.
 PROFILES = {
     "T101": (5.982132, 2.526811, 0.1, 21.56, -15.41, 2068.89, 412, 0.08),
     "T102": (6.379473, 2.707100, 0.091922, 21.32, -17.709999, 2067.636475, 472, 0.05),
