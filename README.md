@@ -4,6 +4,18 @@ Three simulated turbines publish wind speed, power and exported energy every sec
 The French-language Streamlit dashboard shows turbine status, recent readings,
 minute averages, power curves and daily production.
 
+## Dashboard
+
+The three gauges show current power output. The summary above them tracks exported energy, stored readings, incoming measurements and missing wind readings.
+
+![Live turbine status and power gauges for T101, T102 and T103](docs/screenshots/overview.jpg)
+
+The line chart shows how power changes over time. The bars compare each turbine's average power per unit of wind speed over the selected interval.
+
+![Power in kilowatts over time and average kilowatts per metre per second by turbine](docs/screenshots/performance.jpg)
+
+## Architecture
+
 ```mermaid
 flowchart LR
     G[Three simulators] --> M[Mosquitto]
