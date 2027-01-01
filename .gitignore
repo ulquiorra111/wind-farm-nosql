@@ -1,0 +1,9 @@
+logs/
+rendu/
+*.csv
+.env*
+.venv/
+.testdeps/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
